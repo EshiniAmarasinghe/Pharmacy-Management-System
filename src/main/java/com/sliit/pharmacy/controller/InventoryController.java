@@ -21,20 +21,21 @@ public class InventoryController {
         this.medicineService = medicineService;
     }
 
-    // === Existing Dashboard (Home) ===
+    // === Updated Dashboard (Separate Low Stock and Out of Stock) ===
     @GetMapping
     public String inventoryDashboard(Model model) {
         List<Medicine> allMedicines = medicineService.getAllMedicines();
 
-        // Null-safe filtering for inventory status
+        // ✅ Separate LOW STOCK (quantity > 0) and OUT OF STOCK (quantity = 0)
         List<Medicine> lowStockItems = allMedicines.stream()
-                .filter(m -> {
-                    String status = m.getInventoryStatus();
-                    return "Low Stock".equals(status) || "Out of Stock".equals(status);
-                })
+                .filter(m -> "Low Stock".equals(m.getInventoryStatus()))
                 .collect(Collectors.toList());
 
-        // Null-safe filtering for expiry status
+        List<Medicine> outOfStockItems = allMedicines.stream()
+                .filter(m -> "Out of Stock".equals(m.getInventoryStatus()))
+                .collect(Collectors.toList());
+
+        // Expiry alerts
         List<Medicine> expiringSoon = allMedicines.stream()
                 .filter(m -> "Expiring Soon".equals(m.getExpiryStatus()))
                 .collect(Collectors.toList());
@@ -43,28 +44,31 @@ public class InventoryController {
                 .filter(m -> "Expired".equals(m.getExpiryStatus()))
                 .collect(Collectors.toList());
 
+        // Add attributes to model
         model.addAttribute("totalMedicines", allMedicines.size());
         model.addAttribute("lowStockCount", lowStockItems.size());
+        model.addAttribute("outOfStockCount", outOfStockItems.size()); // ✅ New
         model.addAttribute("expiringCount", expiringSoon.size());
         model.addAttribute("expiredCount", expiredItems.size());
         model.addAttribute("lowStockItems", lowStockItems);
+        model.addAttribute("outOfStockItems", outOfStockItems); // ✅ New
         model.addAttribute("expiringSoon", expiringSoon);
         model.addAttribute("expiredItems", expiredItems);
 
         return "inventory/dashboard";
     }
 
-    // === NEW: Dedicated Alerts Page (for Observer Pattern Demo) ===
+    // === Updated Alerts Page (Separate Low Stock and Out of Stock) ===
     @GetMapping("/alerts")
     public String showInventoryAlerts(Model model) {
         List<Medicine> allMedicines = medicineService.getAllMedicines();
 
-        // Null-safe filtering using your existing status methods
         List<Medicine> lowStock = allMedicines.stream()
-                .filter(m -> {
-                    String status = m.getInventoryStatus();
-                    return "Low Stock".equals(status) || "Out of Stock".equals(status);
-                })
+                .filter(m -> "Low Stock".equals(m.getInventoryStatus()))
+                .collect(Collectors.toList());
+
+        List<Medicine> outOfStock = allMedicines.stream()
+                .filter(m -> "Out of Stock".equals(m.getInventoryStatus()))
                 .collect(Collectors.toList());
 
         List<Medicine> expiringSoon = allMedicines.stream()
@@ -72,8 +76,9 @@ public class InventoryController {
                 .collect(Collectors.toList());
 
         model.addAttribute("lowStock", lowStock);
+        model.addAttribute("outOfStock", outOfStock);
         model.addAttribute("expiringSoon", expiringSoon);
 
-        return "inventory/alerts"; // Must match: templates/inventory/alerts.html
+        return "inventory/alerts";
     }
 }

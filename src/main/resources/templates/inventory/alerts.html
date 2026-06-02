@@ -111,6 +111,44 @@
         </div>
     </div>
 
+    <!-- ✅ NEW: Out of Stock Alert Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card mb-4 border-start border-danger border-4">
+                <div class="card-header bg-danger text-white">
+                    <i class="fas fa-ban me-2"></i>
+                    <strong>Out of Stock Medicines</strong>
+                </div>
+                <div class="card-body">
+                    <div th:if="${outOfStock.empty}" class="empty-state">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <h3>All medicines are available</h3>
+                    </div>
+                    <div th:unless="${outOfStock.empty}" class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Medicine Name</th>
+                                <th>Current Stock</th>
+                                <th>Threshold</th>
+                                <th>Status</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="med : ${outOfStock}">
+                                <td th:text="${med.name}"></td>
+                                <td><span class="badge bg-dark" th:text="${med.quantity}">0</span></td>
+                                <td th:text="${med.lowStockThreshold} ?: '—'"></td>
+                                <td><span class="badge bg-danger">OUT OF STOCK</span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Expiry Alert Section -->
     <div class="row">
         <div class="col-12">

@@ -86,6 +86,7 @@
         .alert-header p { margin: 0; color: #e2e8f0; font-size: 0.95rem; }
 
         .alert-low .alert-header { background: #92400e; color: var(--dark-color); }
+        .alert-out-of-stock .alert-header { background: #991b1b; color: var(--dark-color); }
         .alert-expiring .alert-header { background: #92400e; color: var(--dark-color); }
         .alert-expired .alert-header { background: #991b1b; color: var(--dark-color); }
 
@@ -232,7 +233,7 @@
         <h1 class="dashboard-title"><i class="fas fa-warehouse me-3"></i>Inventory Control</h1>
         <p class="dashboard-subtitle">Monitor stock levels, expiry dates, and inventory health</p>
 
-        <!-- 🔔 NEW: View Inventory Alerts Button -->
+        <!-- 🔔 View Inventory Alerts Button -->
         <div class="action-buttons">
             <a href="/inventory/alerts" class="btn-alerts">
                 <i class="fas fa-exclamation-triangle"></i>
@@ -265,6 +266,15 @@
         </div>
         <div class="col-lg-3 col-md-6">
             <div class="metric-card">
+                <div class="card-body metric-danger">
+                    <div class="metric-icon"><i class="fas fa-ban"></i></div>
+                    <div class="metric-value" th:text="${outOfStockCount}">0</div>
+                    <div class="metric-label">Out of Stock</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="metric-card">
                 <div class="card-body metric-info">
                     <div class="metric-icon"><i class="fas fa-clock"></i></div>
                     <div class="metric-value" th:text="${expiringCount}">0</div>
@@ -272,18 +282,9 @@
                 </div>
             </div>
         </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="metric-card">
-                <div class="card-body metric-danger">
-                    <div class="metric-icon"><i class="fas fa-skull-crossbones"></i></div>
-                    <div class="metric-value" th:text="${expiredCount}">0</div>
-                    <div class="metric-label">Expired Items</div>
-                </div>
-            </div>
-        </div>
     </div>
 
-    <!-- Low Stock Alert -->
+    <!-- Low Stock Alert (quantity > 0 but ≤ threshold) -->
     <div class="alert-section alert-low" th:if="${!lowStockItems.empty}">
         <div class="alert-header"><i class="fas fa-exclamation-triangle"></i>
             <div><h4>Low Stock Alert</h4><p>These medicines need restocking soon</p></div>
@@ -305,6 +306,35 @@
                         <td><span class="status-badge"><i class="fas fa-arrow-down"></i> <span th:text="${m.quantity}">5</span></span></td>
                         <td th:text="${m.lowStockThreshold} ?: '—'">10</td>
                         <td><a th:href="@{'/medicines/edit/' + ${m.id}}" class="btn btn-outline-primary btn-modern"><i class="fas fa-plus me-1"></i>Restock</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ NEW: Out of Stock Alert (quantity = 0) -->
+    <div class="alert-section alert-out-of-stock" th:if="${!outOfStockItems.empty}">
+        <div class="alert-header"><i class="fas fa-ban"></i>
+            <div><h4>Out of Stock</h4><p>These medicines are completely unavailable</p></div>
+        </div>
+        <div class="alert-content">
+            <div class="modern-table">
+                <table class="table table-sm">
+                    <thead>
+                    <tr>
+                        <th>Medicine Name</th>
+                        <th>Current Stock</th>
+                        <th>Reorder Level</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${outOfStockItems}">
+                        <td><strong th:text="${m.name}">Aspirin</strong></td>
+                        <td><span class="status-badge bg-danger text-white"><i class="fas fa-times"></i> <span th:text="${m.quantity}">0</span></span></td>
+                        <td th:text="${m.lowStockThreshold} ?: '—'">10</td>
+                        <td><a th:href="@{'/medicines/edit/' + ${m.id}}" class="btn btn-outline-danger btn-modern"><i class="fas fa-plus me-1"></i>Restock</a></td>
                     </tr>
                     </tbody>
                 </table>
@@ -371,10 +401,10 @@
     </div>
 
     <!-- No Alerts -->
-    <div th:if="${lowStockItems.empty && expiringSoon.empty && expiredItems.empty}" class="no-alerts">
+    <div th:if="${lowStockItems.empty && outOfStockItems.empty && expiringSoon.empty && expiredItems.empty}" class="no-alerts">
         <i class="fas fa-check-circle no-alerts-icon"></i>
         <h4>All inventory is in excellent condition!</h4>
-        <p>No low stock, expiring, or expired items detected. Your inventory management is on track.</p>
+        <p>No low stock, out of stock, expiring, or expired items detected.</p>
     </div>
 
     <div class="pb-4"></div>

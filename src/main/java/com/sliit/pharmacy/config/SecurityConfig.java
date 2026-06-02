@@ -55,7 +55,9 @@ public class SecurityConfig {
                                 "/orders/admin/approve/**",
                                 "/orders/admin/mark-paid/**",
                                 "/feedback/**",
-                                "/profile/**"
+                                "/profile/**",
+                                "/orders/**",
+                                "/store/**"
                         ).hasAnyAuthority("ROLE_ADMIN", "ROLE_PHARMACIST", "ROLE_MANAGER", "ROLE_CUSTOMER")
 
                         // ✅ Customer-only pages (can only delete/update own profile)
